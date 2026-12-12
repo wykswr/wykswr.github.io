@@ -41,7 +41,7 @@ const stack = [
   ['training_ops', 'AWS, IaC, SageMaker, Airflow, W&B, Docker, Linux, HPC'],
   ['web_tooling', 'FastAPI, React, Redux, TailwindCSS, GitHub Actions'],
   ['classical_ml', 'scikit-learn, GBDT, GMM, DBSCAN, signal analysis'],
-  ['certified', 'AWS Certified Developer – Associate'],
+  ['certified', 'AWS Certified Developer – Associate', 'https://www.credly.com/badges/48f0ce27-3d5f-4446-bea3-4892b92f5b9e'],
 ];
 ---
 
@@ -140,11 +140,11 @@ const stack = [
   <Panel label="stack.toml" id="skills">
     <dl class="toml">
       {
-        stack.map(([k, v]) => (
+        stack.map(([k, v, href]) => (
           <div>
             <dt class="amber">{k}</dt>
             <dd>
-              <span class="faint">=</span> {v}
+              <span class="faint">=</span> {href ? <a href={href}>{v} ↗</a> : v}
             </dd>
           </div>
         ))
