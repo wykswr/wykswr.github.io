@@ -4,7 +4,7 @@ order: 2
 featured: true
 badge: 銀メダル
 meta: Kaggle · 1,361 チーム中上位 5%
-summary: 538 枚の学習画像による卵巣がんのサブタイプ分類と外れ値検出。前処理から最終提出まで、技術作業の大半を主導しました。
+summary: 538 枚の学習画像による卵巣がんのサブタイプ分類と外れ値検出。前処理から最終提出まで、技術作業を主導しました。
 decision: スケールで分ける。巨大な全スライド画像は HIPT でタイル化して集約し、小さな組織マイクロアレイ画像は DINOv2 で画像全体を分類する。
 tags: [vision-transformers, opencv, pytorch]
 links:
@@ -12,7 +12,7 @@ links:
     href: https://www.kaggle.com/competitions/UBC-OCEAN/
 ---
 
-チームメイトと 2 人で [UBC-OCEAN Kaggle コンペティション](https://www.kaggle.com/competitions/UBC-OCEAN/) に参加し、画像の前処理、モデル選定、学習、検証、最終提出まで技術作業の大半を主導しました。チームとして銀メダルを獲得し、1,361 チーム中上位 5% に入りました。
+チームメイトと 2 人で [UBC-OCEAN Kaggle コンペティション](https://www.kaggle.com/competitions/UBC-OCEAN/) に参加し、画像の前処理、モデル選定、学習、検証、最終提出まで技術作業を主導しました。チームとして銀メダルを獲得し、1,361 チーム中上位 5% に入りました。
 
 課題は、一般的な 5 種類の卵巣がんサブタイプを見分け、学習データにないその他のケースにも対応することでした。評価指標はバランス精度で、各クラスの再現率が等しく重み付けされます。
 

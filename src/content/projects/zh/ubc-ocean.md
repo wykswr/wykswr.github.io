@@ -4,7 +4,7 @@ order: 2
 featured: true
 badge: 银牌
 meta: Kaggle · 1,361 支队伍中排名前 5%
-summary: 基于 538 张训练图像的卵巢癌亚型分类与异常检测。我主导了从预处理到最终提交的大部分技术工作。
+summary: 基于 538 张训练图像的卵巢癌亚型分类与异常检测。我主导了从预处理到最终提交的技术工作。
 decision: 按尺度分治：用 HIPT 对超大的全切片图像分块并聚合，用 DINOv2 对较小的组织微阵列图像整图分类。
 tags: [vision-transformers, opencv, pytorch]
 links:
@@ -12,7 +12,7 @@ links:
     href: https://www.kaggle.com/competitions/UBC-OCEAN/
 ---
 
-我和一位队友参加了 [UBC-OCEAN Kaggle 竞赛](https://www.kaggle.com/competitions/UBC-OCEAN/)，并主导了大部分技术工作，包括图像预处理、模型选择、训练、验证和最终提交。我们获得团队银牌，在 1,361 支队伍中排名前 5%。
+我和一位队友参加了 [UBC-OCEAN Kaggle 竞赛](https://www.kaggle.com/competitions/UBC-OCEAN/)，并主导了技术工作，包括图像预处理、模型选择、训练、验证和最终提交。我们获得团队银牌，在 1,361 支队伍中排名前 5%。
 
 任务是区分五种常见的卵巢癌亚型，并识别训练集中未出现的其他情况。竞赛采用平衡准确率（balanced accuracy）评估，每个类别的召回率权重相同。
 

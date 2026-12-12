@@ -4,7 +4,7 @@ order: 2
 featured: true
 badge: silver medal
 meta: Kaggle · top 5% of 1,361 teams
-summary: Ovarian cancer subtype classification and outlier detection from 538 training images. I led most of the technical work, from preprocessing to final submission.
+summary: Ovarian cancer subtype classification and outlier detection from 538 training images. I led the technical work, from preprocessing to final submission.
 decision: Split by scale. Tile and aggregate gigapixel slides with HIPT; classify smaller microarray images whole with DINOv2.
 tags: [vision-transformers, opencv, pytorch]
 links:
@@ -12,7 +12,7 @@ links:
     href: https://www.kaggle.com/competitions/UBC-OCEAN/
 ---
 
-I competed with a teammate in the [UBC-OCEAN Kaggle competition](https://www.kaggle.com/competitions/UBC-OCEAN/) and led most of the technical work, including image preprocessing, model selection, training, validation, and final submission. We won a team silver medal, placing in the top 5% of 1,361 teams.
+I competed with a teammate in the [UBC-OCEAN Kaggle competition](https://www.kaggle.com/competitions/UBC-OCEAN/) and led the technical work, including image preprocessing, model selection, training, validation, and final submission. We won a team silver medal, placing in the top 5% of 1,361 teams.
 
 We had to distinguish five common ovarian cancer subtypes and handle other cases absent from the training set. The competition used balanced accuracy, giving equal weight to recall for each class.
 
