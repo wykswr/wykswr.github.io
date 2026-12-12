@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Panel from '../components/Panel.astro';
 import Prompt from '../components/Prompt.astro';
 import { path, ui, type Lang } from '../i18n/ui';
+import { breadcrumbSchema } from '../lib/seo';
 
 interface Props {
   lang: Lang;
@@ -17,13 +18,19 @@ const { Content } = await render(project);
 const { title, meta, summary, decision, tags, links, badge } = project.data;
 ---
 
-<Base lang={lang} title={`${title} · Yukai Wang`} description={summary}>
+<Base
+  lang={lang}
+  title={`${title} · Yukai Wang`}
+  description={summary}
+  type="article"
+  jsonLd={[breadcrumbSchema(lang, title, slug)]}
+>
   <nav class="crumbs">
     <a href={path(lang, '/')}>~/yukai.wang</a><span class="faint">/projects/</span><span class="bright">{slug}</span>
   </nav>
 
   <section class="stack">
-    <Prompt cmd={`cat projects/${slug}.md`} />
+    <Prompt as="div" cmd={`cat projects/${slug}.md`} />
     <Panel label={`${slug}.md`} accent>
       <header class="head">
         <div class="title-row">

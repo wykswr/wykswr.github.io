@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Prompt from '../components/Prompt.astro';
+import { langs, path, ui } from '../i18n/ui';
+---
+
+<Base lang="en" title="404 · Yukai Wang" description="Page not found." noindex>
+  <section class="stack">
+    <h1 class="sr-only">404 · Page not found</h1>
+    <Prompt as="div" cmd="cd ./this-page" />
+    <div class="result"><span>404: no such file or directory</span></div>
+    {
+      langs.map((l) => (
+        <p lang={l === 'zh' ? 'zh-CN' : l}>
+          {ui[l].notFound} <a href={path(l, '/')}>→ {ui[l].notFoundHint}</a>
+        </p>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .stack { display: flex; flex-direction: column; gap: 10px; min-height: 40vh; }
+  p { margin: 0; }
+</style>

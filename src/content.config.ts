@@ -13,7 +13,7 @@ const projects = defineCollection({
     summary: z.string(),
     decision: z.string().optional(),
     tags: z.array(z.string()),
-    links: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),
+    links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
   }),
 });
 

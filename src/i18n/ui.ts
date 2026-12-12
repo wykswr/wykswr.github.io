@@ -32,6 +32,9 @@ type Career = { date: string; head?: boolean; role: string; detail: string };
 interface Strings {
   title: string;
   description: string;
+  ogLocale: string;
+  notFound: string;
+  notFoundHint: string;
   role: string[];
   intro: string;
   now: string;
@@ -44,8 +47,12 @@ interface Strings {
 
 export const ui: Record<Lang, Strings> = {
   en: {
-    title: 'Yukai Wang',
-    description: 'Yukai Wang is an AI software engineer in Vancouver who builds machine learning into products.',
+    title: 'Yukai Wang · AI software engineer',
+    description:
+      'Yukai Wang is an AI software engineer in Vancouver who builds machine learning into products people can use. Projects include Snappio, a Kaggle silver medal and open-source research software.',
+    ogLocale: 'en_US',
+    notFound: 'Page not found.',
+    notFoundHint: 'go back home',
     role: ['AI software engineer', 'ML builder', 'Vancouver'],
     intro:
       'I build machine learning into products people can use, evaluate and maintain. Currently architecting Snappio at Next World Ventures. Before that: MSc Bioinformatics at UBC, from breath signals to molecular structures.',
@@ -81,8 +88,12 @@ export const ui: Record<Lang, Strings> = {
     ],
   },
   zh: {
-    title: 'Yukai Wang',
-    description: 'Yukai Wang，温哥华的 AI 软件工程师，专注于把机器学习做进产品。',
+    title: 'Yukai Wang · AI 软件工程师',
+    description:
+      'Yukai Wang，温哥华的 AI 软件工程师，把机器学习做进人们真正会用的产品。项目包括 Snappio、Kaggle 银牌和开源科研软件。',
+    ogLocale: 'zh_CN',
+    notFound: '页面不存在。',
+    notFoundHint: '返回首页',
     role: ['AI 软件工程师', '机器学习开发者', '温哥华'],
     intro:
       '我把机器学习做进人们能真正使用、评估和维护的产品里。目前在 Next World Ventures 负责 Snappio 的架构。此前在 UBC 攻读生物信息学硕士，研究对象从呼气信号一直延伸到分子结构。',
@@ -117,8 +128,12 @@ export const ui: Record<Lang, Strings> = {
     ],
   },
   ja: {
-    title: 'Yukai Wang',
-    description: 'Yukai Wang — バンクーバーの AI ソフトウェアエンジニア。機械学習をプロダクトに組み込んでいます。',
+    title: 'Yukai Wang · AI ソフトウェアエンジニア',
+    description:
+      'バンクーバーの AI ソフトウェアエンジニア、Yukai Wang のサイト。機械学習を実際に使われるプロダクトに組み込んでいます。Snappio、Kaggle 銀メダル、オープンソースの研究ソフトウェアなど。',
+    ogLocale: 'ja_JP',
+    notFound: 'ページが見つかりません。',
+    notFoundHint: 'ホームに戻る',
     role: ['AI ソフトウェアエンジニア', 'ML ビルダー', 'バンクーバー'],
     intro:
       '使えて、評価できて、保守できるプロダクトに機械学習を組み込んでいます。現在は Next World Ventures で Snappio のアーキテクチャを担当。以前は UBC でバイオインフォマティクスの修士課程に在籍し、呼気シグナルから分子構造まで研究しました。',

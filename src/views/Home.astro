@@ -5,6 +5,7 @@ import Panel from '../components/Panel.astro';
 import Prompt from '../components/Prompt.astro';
 import Sprite from '../components/Sprite.astro';
 import { path, ui, type Lang } from '../i18n/ui';
+import { personSchema, websiteSchema } from '../lib/seo';
 
 interface Props {
   lang: Lang;
@@ -28,7 +29,7 @@ const stack: [string, string, string?][] = [
 ];
 ---
 
-<Base lang={lang}>
+<Base lang={lang} jsonLd={[personSchema(), websiteSchema(lang, t.description)]}>
   <Panel label="" accent id="top">
     <Fragment slot="label">◆ yukai.wang <span class="faint">v{new Date().getFullYear()}</span></Fragment>
     <div class="hero">
@@ -61,9 +62,9 @@ const stack: [string, string, string?][] = [
           <Panel as="article" label={`${p.slug}.md`}>
             <div class="card">
               <div class="card-head">
-                <h2>
+                <h3>
                   <span class="green">●</span> {p.data.title}
-                </h2>
+                </h3>
                 {p.data.badge && <span class="amber small">[{p.data.badge}]</span>}
               </div>
               <div class="faint small">{p.data.meta}</div>
@@ -124,6 +125,7 @@ const stack: [string, string, string?][] = [
   </section>
 
   <Panel label="stack.toml" id="skills">
+    <h2 class="sr-only">Skills</h2>
     <dl class="toml">
       {
         stack.map(([k, v, href]) => (
@@ -172,7 +174,7 @@ const stack: [string, string, string?][] = [
   .card { display: flex; flex-direction: column; gap: 12px; height: 100%; }
   .card p { margin: 0; }
   .card-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline; }
-  .card h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--bright); }
+  .card h3 { margin: 0; font-size: 20px; font-weight: 700; color: var(--bright); }
   .card > a:last-child { margin-top: auto; }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; }
 
