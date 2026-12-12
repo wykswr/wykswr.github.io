@@ -1,44 +1,93 @@
 ---
+/**
+ * Neko: an original 20×20 pixel chibi with cat-ear headphones.
+ * Two frames swap with a CSS animation (no JavaScript); reduced motion shows the first frame only.
+ */
 interface Props {
   size?: number;
 }
-const { size = 128 } = Astro.props;
+const { size = 160 } = Astro.props;
 
-const map = [
-  '................',
-  '..############..',
-  '.#............#.',
-  '.#.GGGGGGGGGG.#.',
-  '.#.G........G.#.',
-  '.#.G..W..W..G.#.',
-  '.#.G..W..W..G.#.',
-  '.#.G........G.#.',
-  '.#.G.W....W.G.#.',
-  '.#.G..WWWW..G.#.',
-  '.#.GGGGGGGGGG.#.',
-  '.#............#.',
-  '..############..',
-  '.....######.....',
-  '...##########...',
-  '................',
+const palette: Record<string, string> = { 'B': '#FF8FA3', 'D': '#2D3748', 'E': '#1A1F2B', 'K': '#5EE38F', 'L': '#D8DEE9', 'M': '#C2546B', 'N': '#FFC266', 'S': '#FFDCC4', 'W': '#F0F6FC', 'd': '#1E2633', 'k': '#3FB56F', 'l': '#A9B4C2' };
+
+const rest = [
+  '....................',
+  '...KK..........KK...',
+  '...KkK........KkK...',
+  '...KkKLLLLLLLLKkK...',
+  '...KKLLLLLLLLLLKK...',
+  '..LLLLLLLLLLLLLLLL..',
+  '..LLLlLLLlLLLlLLLL..',
+  '.KLLSSSSSSSSSSSSLLK.',
+  '.KLSSWESSSSSSWESSLK.',
+  '.KLSSEESSSSSSEESSLK.',
+  '.KLSBSSSSSMSSSSBSLK.',
+  '..LLSSSSSSSSSSSSLL..',
+  '...LLSSSSSSSSSSLL...',
+  '.....dDDDDDDDDd.....',
+  '...DDDDDDKKDDDDDD...',
+  '..DDDDDDDKKDDDDDDD..',
+  '..DdDDDDDDDDDDDDdD..',
+  '..DdDDDDDDDDDDDDdD..',
+  '..DDDDDDDDDDDDDDDD..',
+  '....................',
 ];
-const colors: Record<string, string> = { '#': '#6e7681', G: '#5ee38f', W: '#f0f6fc' };
-const pixels = map.flatMap((row, y) =>
-  [...row].flatMap((ch, x) => (colors[ch] ? [{ x, y, fill: colors[ch] }] : [])),
-);
+
+const hum = [
+  '.N..................',
+  'NN.KK..........KK...',
+  'N..KkK........KkK...',
+  '...KkKLLLLLLLLKkK...',
+  '...KKLLLLLLLLLLKK...',
+  '..LLLLLLLLLLLLLLLL..',
+  '..LLLlLLLlLLLlLLLL..',
+  '.KLLSSSSSSSSSSSSLLK.',
+  '.KLSSESSSSSSSSESSLK.',
+  '.KLSESESSSSSSESESLK.',
+  '.KLSBSSSSMMSSSSBSLK.',
+  '..LLSSSSSSSSSSSSLL..',
+  '...LLSSSSSSSSSSLL...',
+  '.....dDDDDDDDDd.....',
+  '...DDDDDDKKDDDDDD...',
+  '..DDDDDDDKKDDDDDDD..',
+  '..DdDDDDDDDDDDDDdD..',
+  '..DdDDDDDDDDDDDDdD..',
+  '..DDDDDDDDDDDDDDDD..',
+  '....................',
+];
+
+const toPixels = (rows: string[]) =>
+  rows.flatMap((row, y) => [...row].flatMap((ch, x) => (palette[ch] ? [{ x, y, fill: palette[ch] }] : [])));
+const frames = [toPixels(rest), toPixels(hum)];
 ---
 
 <svg
+  class="neko"
   role="img"
-  aria-label="Pixel art of a small terminal with a smiling face"
+  aria-label="Pixel art of a chibi with silver hair and green cat-ear headphones, humming"
   width={size}
   height={size}
-  viewBox="0 0 16 16"
+  viewBox="0 0 20 20"
   shape-rendering="crispEdges"
 >
-  {pixels.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={p.fill} />)}
+  {
+    frames.map((pixels, i) => (
+      <g class={`frame frame-${i}`}>
+        {pixels.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={p.fill} />)}
+      </g>
+    ))
+  }
 </svg>
 
 <style>
-  svg { display: block; flex: none; }
+  .neko { display: block; flex: none; }
+  .frame-1 { opacity: 0; }
+  .frame-0 { animation: show-first 1.8s steps(1) infinite; }
+  .frame-1 { animation: show-second 1.8s steps(1) infinite; }
+  @keyframes show-first { 0% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes show-second { 0% { opacity: 0; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .frame-0 { animation: none; opacity: 1; }
+    .frame-1 { animation: none; opacity: 0; }
+  }
 </style>
