@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Yukai Wang',
+  description = 'Yukai Wang is an AI software engineer in Vancouver who builds machine learning into products.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0a0d12" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="wrap">
+      <slot />
+      <footer class="footer">
+        <nav class="linkbar" aria-label="Elsewhere">
+          <span class="green">&gt;</span>
+          <span class="faint">open</span>
+          <a href="https://www.linkedin.com/in/yukai22/">linkedin</a><span class="faint">|</span>
+          <a href="https://github.com/wykswr">github</a><span class="faint">|</span>
+          <a href="https://www.kaggle.com/wangyk159">kaggle</a>
+          <span class="cursor" aria-hidden="true">▌</span>
+        </nav>
+        <div class="status">
+          <span>~/yukai.wang <span class="green">main ✓</span></span>
+          <span>© {new Date().getFullYear()} Yukai Wang · built with Astro</span>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  .footer { display: flex; flex-direction: column; gap: 8px; }
+  .linkbar {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px;
+    font-size: 12px;
+    color: var(--faint);
+  }
+</style>

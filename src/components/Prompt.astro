@@ -1,0 +1,12 @@
+---
+interface Props {
+  cmd: string;
+}
+const { cmd } = Astro.props;
+---
+
+<div class="prompt"><span class="amber">&gt;</span> <span class="bright">{cmd}</span></div>
+
+<style>
+  .prompt { padding: 2px 0; }
+</style>

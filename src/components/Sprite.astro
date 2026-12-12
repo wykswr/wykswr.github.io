@@ -1,0 +1,44 @@
+---
+interface Props {
+  size?: number;
+}
+const { size = 128 } = Astro.props;
+
+const map = [
+  '................',
+  '..############..',
+  '.#............#.',
+  '.#.GGGGGGGGGG.#.',
+  '.#.G........G.#.',
+  '.#.G..W..W..G.#.',
+  '.#.G..W..W..G.#.',
+  '.#.G........G.#.',
+  '.#.G.W....W.G.#.',
+  '.#.G..WWWW..G.#.',
+  '.#.GGGGGGGGGG.#.',
+  '.#............#.',
+  '..############..',
+  '.....######.....',
+  '...##########...',
+  '................',
+];
+const colors: Record<string, string> = { '#': '#6e7681', G: '#5ee38f', W: '#f0f6fc' };
+const pixels = map.flatMap((row, y) =>
+  [...row].flatMap((ch, x) => (colors[ch] ? [{ x, y, fill: colors[ch] }] : [])),
+);
+---
+
+<svg
+  role="img"
+  aria-label="Pixel art of a small terminal with a smiling face"
+  width={size}
+  height={size}
+  viewBox="0 0 16 16"
+  shape-rendering="crispEdges"
+>
+  {pixels.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={p.fill} />)}
+</svg>
+
+<style>
+  svg { display: block; flex: none; }
+</style>

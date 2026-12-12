@@ -1,331 +1,218 @@
 ---
-// 16x16 pixel avatar. Each character is one pixel:
-// . = empty, k = outline, h = hair, s = skin, g = glasses, w = lens glint, t = shirt, c = code glyph
-const sprite = [
-	'................',
-	'.....kkkkkk.....',
-	'....khhhhhhk....',
-	'...khhhhhhhhk...',
-	'...khhssssshk...',
-	'...kssssssssk...',
-	'...kggggggggk...',
-	'...kgwgsskgwk...',
-	'...ksssssssk....',
-	'....kssk kssk...',
-	'.....kssssk.....',
-	'....kkttttkk....',
-	'...kttcttcttk...',
-	'..kttttcctttk...',
-	'..ktttttttttk...',
-	'..kkkkkkkkkkk...',
-].map((row) => row.replace(/ /g, '.'));
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Panel from '../components/Panel.astro';
+import Prompt from '../components/Prompt.astro';
+import Sprite from '../components/Sprite.astro';
 
-const palette: Record<string, string> = {
-	k: '#0b1a10',
-	h: '#1f3b2a',
-	s: '#7cff9b',
-	g: '#00e5ff',
-	w: '#e6fffb',
-	t: '#14532d',
-	c: '#39ff14',
-};
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured);
+const more = projects.filter((p) => !p.data.featured);
 
-const pixels = sprite.flatMap((row, y) =>
-	[...row].map((ch, x) => ({ x, y, fill: palette[ch] })).filter((p) => p.fill),
-);
+const career = [
+  {
+    date: '2024-11',
+    head: true,
+    role: 'AI Software Engineer · Next World Ventures',
+    detail:
+      'Architecture and development of Snappio: agent harness, automatic tracking, production on AWS with IaC. Part-time contract May – Oct 2024 building the LLM prototype.',
+  },
+  {
+    date: '2022-09',
+    role: 'Research Assistant · University of British Columbia',
+    detail: "Built BreathXplorer, SSTR and HairDB; deployed and administered the lab's servers. Until Oct 2024.",
+  },
+  {
+    date: '2021-02',
+    role: 'Research Assistant · Sun Yat-sen Memorial Hospital',
+    detail: 'ETL pipeline over 500+ GB of genomic data on HPC; GBDT model for variant pathogenicity. Until Dec 2021.',
+  },
+  {
+    date: '2018-08',
+    role: 'Education',
+    detail:
+      'MSc Bioinformatics, UBC (2022 – 2024) · BSc Biotechnology, minor in Mathematics, Sun Yat-sen University (2018 – 2022)',
+  },
+];
 
-const lines = [
-	{ prompt: 'whoami', out: 'yukai' },
-	{ prompt: 'cat interests.txt', out: 'code · machines · tinkering with things' },
-	{ prompt: 'ls ./links', out: null },
+const stack = [
+  ['generative_ai', 'LLM apps, agent harnesses, MCP, skills, Codex / Claude Code, LangChain'],
+  ['deep_learning', 'PyTorch, Lightning, Transformers, timm, Datasets, OpenCV'],
+  ['training_ops', 'AWS, IaC, SageMaker, Airflow, W&B, Docker, Linux, HPC'],
+  ['web_tooling', 'FastAPI, React, Redux, TailwindCSS, GitHub Actions'],
+  ['classical_ml', 'scikit-learn, GBDT, GMM, DBSCAN, signal analysis'],
+  ['certified', 'AWS Certified Developer – Associate'],
 ];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
-			rel="stylesheet"
-		/>
-		<title>Yukai</title>
-	</head>
-	<body>
-		<div class="crt" aria-hidden="true"></div>
-		<main>
-			<header>
-				<svg
-					class="avatar"
-					viewBox="0 0 16 16"
-					shape-rendering="crispEdges"
-					role="img"
-					aria-label="Pixel-art portrait"
-				>
-					{pixels.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={p.fill} />)}
-				</svg>
-				<div>
-					<p class="tag">&gt; PLAYER 1 READY</p>
-					<h1 class="glitch" data-text="Hi, I'm Yukai">Hi, I'm Yukai</h1>
-				</div>
-			</header>
+<Base>
+  <Panel label="" accent id="top">
+    <Fragment slot="label">◆ yukai.wang <span class="faint">v{new Date().getFullYear()}</span></Fragment>
+    <div class="hero">
+      <Sprite />
+      <div class="intro">
+        <h1>Yukai Wang</h1>
+        <div class="green">AI software engineer <span class="faint">·</span> ML builder <span class="faint">·</span> Vancouver</div>
+        <p>
+          I build machine learning into products people can use, evaluate and maintain. Currently architecting
+          Snappio at Next World Ventures. Before that: MSc Bioinformatics at UBC, from breath signals to molecular
+          structures.
+        </p>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <span>cwd: <span class="text">~/yukai.wang</span></span>
+      <span>now: <span class="text">Snappio @ Next World Ventures</span></span>
+      <span>tip: <a href="#projects">ls projects/</a> to browse work</span>
+    </div>
+  </Panel>
 
-			<section class="terminal">
-				<div class="bar">
-					<span></span><span></span><span></span>
-					<em>yukai@github: ~</em>
-				</div>
-				<div class="screen">
-					{
-						lines.map((l) => (
-							<>
-								<p>
-									<b>$</b> {l.prompt}
-								</p>
-								{l.out && <p class="out">{l.out}</p>}
-							</>
-						))
-					}
-					<p class="out links">
-						<a href="https://github.com/wykswr">[ github ]</a>
-					</p>
-					<p>
-						<b>$</b> <span class="cursor">█</span>
-					</p>
-				</div>
-			</section>
+  <section id="projects" class="stack">
+    <Prompt cmd="ls projects/ --featured" />
+    <div class="featured">
+      {
+        featured.map((p) => (
+          <Panel as="article" label={`${p.id}.md`}>
+            <div class="card">
+              <div class="card-head">
+                <h2>
+                  <span class="green">●</span> {p.data.title}
+                </h2>
+                {p.data.badge && <span class="amber small">[{p.data.badge}]</span>}
+              </div>
+              <div class="faint small">{p.data.meta}</div>
+              <p>{p.data.summary}</p>
+              {p.data.decision && (
+                <div class="result small">
+                  <span>
+                    <span class="text">design decision:</span> {p.data.decision}
+                  </span>
+                </div>
+              )}
+              <div class="tags">
+                {p.data.tags.map((t) => (
+                  <span class="tag">{t}</span>
+                ))}
+              </div>
+              <a class="small" href={`/projects/${p.id}/`}>→ open case study</a>
+            </div>
+          </Panel>
+        ))
+      }
+    </div>
 
-			<footer>
-				<span class="hp">HP ■■■■■■■■□□</span>
-				<span>© {new Date().getFullYear()} YUKAI · INSERT COIN</span>
-			</footer>
-		</main>
-	</body>
-</html>
+    <div class="more">
+      <Prompt cmd="ls projects/ --more" />
+      {
+        more.map((p) => (
+          <a class="row" href={`/projects/${p.id}/`}>
+            <span class="row-name">
+              <span class="green">●</span> {p.data.title}
+            </span>
+            <span class="row-desc">{p.data.summary}</span>
+            <span class="faint xsmall">{p.data.tags.join(' · ')}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
 
-<style is:global>
-	:root {
-		--bg: #050a07;
-		--fg: #7cff9b;
-		--hot: #39ff14;
-		--cyan: #00e5ff;
-		--pink: #ff2bd6;
-		--dim: #2a5e3a;
-	}
-	* {
-		box-sizing: border-box;
-	}
-	html,
-	body {
-		margin: 0;
-		min-height: 100%;
-		background: var(--bg);
-		color: var(--fg);
-		font-family: 'VT323', ui-monospace, monospace;
-		font-size: 22px;
-		line-height: 1.35;
-	}
-	body {
-		background-image:
-			linear-gradient(var(--dim) 1px, transparent 1px),
-			linear-gradient(90deg, var(--dim) 1px, transparent 1px);
-		background-size: 32px 32px;
-		background-position: -1px -1px;
-		background-color: var(--bg);
-		background-blend-mode: normal;
-	}
-	body::before {
-		/* fade the grid toward the edges */
-		content: '';
-		position: fixed;
-		inset: 0;
-		background: radial-gradient(ellipse at center, transparent 30%, var(--bg) 85%);
-		pointer-events: none;
-	}
-	.crt {
-		position: fixed;
-		inset: 0;
-		pointer-events: none;
-		z-index: 10;
-		background: repeating-linear-gradient(
-			to bottom,
-			rgba(0, 0, 0, 0) 0 2px,
-			rgba(0, 0, 0, 0.25) 2px 4px
-		);
-		animation: flicker 4s infinite steps(1);
-	}
-	main {
-		position: relative;
-		max-width: 760px;
-		margin: 0 auto;
-		padding: 64px 20px 40px;
-	}
-	header {
-		display: flex;
-		align-items: center;
-		gap: 28px;
-		flex-wrap: wrap;
-	}
-	.avatar {
-		width: 128px;
-		height: 128px;
-		image-rendering: pixelated;
-		background: #0e2416;
-		border: 4px solid var(--hot);
-		box-shadow:
-			6px 6px 0 var(--pink),
-			0 0 24px rgba(57, 255, 20, 0.35);
-		animation: bob 1.2s infinite steps(2);
-	}
-	.tag {
-		margin: 0 0 12px;
-		color: var(--cyan);
-		font-size: 22px;
-		letter-spacing: 2px;
-		animation: blink 1s infinite steps(1);
-	}
-	h1 {
-		margin: 0;
-		font-family: 'Press Start 2P', monospace;
-		font-size: clamp(20px, 5vw, 36px);
-		line-height: 1.4;
-		color: var(--hot);
-		text-shadow:
-			3px 3px 0 #0b3d17,
-			0 0 12px rgba(57, 255, 20, 0.6);
-	}
-	.glitch {
-		position: relative;
-	}
-	.glitch::before,
-	.glitch::after {
-		content: attr(data-text);
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		opacity: 0;
-	}
-	.glitch::before {
-		color: var(--pink);
-		animation: glitch 3s infinite steps(1);
-	}
-	.glitch::after {
-		color: var(--cyan);
-		animation: glitch 3s infinite steps(1) reverse;
-	}
-	.terminal {
-		margin-top: 48px;
-		border: 4px solid var(--fg);
-		background: rgba(5, 15, 9, 0.92);
-		box-shadow: 8px 8px 0 var(--dim);
-	}
-	.bar {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding: 6px 10px;
-		background: var(--fg);
-		color: var(--bg);
-	}
-	.bar span {
-		width: 12px;
-		height: 12px;
-		background: var(--bg);
-	}
-	.bar em {
-		margin-left: auto;
-		font-style: normal;
-	}
-	.screen {
-		padding: 16px 20px 20px;
-	}
-	.screen p {
-		margin: 0 0 4px;
-	}
-	.screen b {
-		color: var(--pink);
-		font-weight: normal;
-	}
-	.out {
-		color: var(--cyan);
-		padding-left: 22px;
-		margin-bottom: 12px !important;
-	}
-	a {
-		color: var(--hot);
-		text-decoration: none;
-	}
-	a:hover,
-	a:focus-visible {
-		background: var(--hot);
-		color: var(--bg);
-		outline: none;
-	}
-	.cursor {
-		color: var(--hot);
-		animation: blink 1s infinite steps(1);
-	}
-	footer {
-		margin-top: 40px;
-		display: flex;
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: 12px;
-		font-family: 'Press Start 2P', monospace;
-		font-size: 10px;
-		color: var(--dim);
-	}
-	.hp {
-		color: var(--pink);
-	}
-	@keyframes blink {
-		50% {
-			opacity: 0;
-		}
-	}
-	@keyframes bob {
-		50% {
-			transform: translateY(-4px);
-		}
-	}
-	@keyframes flicker {
-		0%,
-		100% {
-			opacity: 1;
-		}
-		47% {
-			opacity: 0.85;
-		}
-		48% {
-			opacity: 1;
-		}
-	}
-	@keyframes glitch {
-		0%,
-		90%,
-		100% {
-			opacity: 0;
-			transform: none;
-		}
-		91% {
-			opacity: 0.8;
-			transform: translate(-3px, 1px);
-			clip-path: inset(10% 0 55% 0);
-		}
-		94% {
-			opacity: 0.8;
-			transform: translate(3px, -1px);
-			clip-path: inset(60% 0 5% 0);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		*,
-		*::before,
-		*::after {
-			animation: none !important;
-		}
-	}
+  <section id="experience" class="stack">
+    <Prompt cmd="git log --career" />
+    <ol class="log">
+      {
+        career.map((c) => (
+          <li>
+            <div>
+              <span class="amber">*</span> <span class="amber">{c.date}</span>{' '}
+              {c.head && <span class="faint">(HEAD → now) </span>}
+              <span class="bright strong">{c.role}</span>
+            </div>
+            <div class="result indent">
+              <span>{c.detail}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <Panel label="stack.toml" id="skills">
+    <dl class="toml">
+      {
+        stack.map(([k, v]) => (
+          <div>
+            <dt class="amber">{k}</dt>
+            <dd>
+              <span class="faint">=</span> {v}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Panel>
+</Base>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+  .intro { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  h1 {
+    margin: 0;
+    font-family: var(--pixel);
+    font-weight: 400;
+    font-size: clamp(20px, 4vw, 28px);
+    line-height: 1.5;
+    color: var(--bright);
+  }
+  .intro p { margin: 0; max-width: 620px; }
+  .hero-meta {
+    border-top: 1px solid var(--rule);
+    margin-top: 24px;
+    padding-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    color: var(--faint);
+    font-size: 13px;
+  }
+  .text { color: var(--text); }
+  .small { font-size: 13px; }
+  .xsmall { font-size: 12px; }
+  .strong { font-weight: 500; }
+
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .featured { display: flex; flex-wrap: wrap; gap: 20px; }
+  .featured > :global(.panel) { flex: 1 1 440px; min-width: 0; }
+  .card { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+  .card p { margin: 0; }
+  .card-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .card h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--bright); }
+  .card > a:last-child { margin-top: auto; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .more { display: flex; flex-direction: column; padding-top: 6px; }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text);
+  }
+  .row:hover { background: var(--bg-hover); color: var(--text); text-decoration: none; }
+  .row-name { flex: 0 0 200px; color: var(--bright); font-weight: 500; }
+  .row-desc { flex: 1 1 360px; min-width: 0; }
+
+  .log { list-style: none; margin: 0; padding: 0 0 0 4px; display: flex; flex-direction: column; gap: 18px; }
+  .indent { padding-left: 16px; }
+
+  .toml {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px 32px;
+    font-size: 13px;
+  }
+  .toml div { display: flex; flex-wrap: wrap; gap: 0 8px; }
+  .toml dt, .toml dd { margin: 0; display: inline; }
 </style>
