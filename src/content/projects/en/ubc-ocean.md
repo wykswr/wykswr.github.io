@@ -2,31 +2,35 @@
 title: UBC-OCEAN
 order: 2
 featured: true
-badge: silver medal
-meta: Kaggle · top 5% of 1,361 teams
-summary: Ovarian cancer subtype classification and outlier detection from 538 training images. I led the technical work, from preprocessing to final submission.
-decision: Split by scale. Tile and aggregate gigapixel slides with HIPT; classify smaller microarray images whole with DINOv2.
+badge: "silver medal"
+meta: "Kaggle · top 5% of 1,361 teams"
+summary: "A machine learning competition to tell types of ovarian cancer apart from microscope images. Our two-person team won a silver medal, finishing in the top 5% of 1,361 teams. I led the technical work."
+decision: "Handle big and small images differently: zoom into the tissue that matters on huge slide scans, and look at small images whole."
 tags: [vision-transformers, opencv, pytorch]
 links:
   - label: competition
     href: https://www.kaggle.com/competitions/UBC-OCEAN/
 ---
 
-I competed with a teammate in the [UBC-OCEAN Kaggle competition](https://www.kaggle.com/competitions/UBC-OCEAN/) and led the technical work, including image preprocessing, model selection, training, validation, and final submission. We won a team silver medal, placing in the top 5% of 1,361 teams.
+## The problem
 
-We had to distinguish five common ovarian cancer subtypes and handle other cases absent from the training set. The competition used balanced accuracy, giving equal weight to recall for each class.
+Doctors decide the type of ovarian cancer by looking at tissue under a microscope, and the type shapes treatment. In this Kaggle competition, the challenge was to teach a computer to recognize the five common types from images, and to flag rare cases that don't fit any of them. Scoring treated every type as equally important, so a model couldn't do well by only getting the common types right.
 
-The training set contained just 538 images. Whole-slide images (WSIs) were too large to process at full resolution within GPU memory limits, but shrinking them could erase details of cell morphology. Tissue microarray (TMA) images covered a much smaller field of view. I combined classical computer vision with deep learning and designed separate processing paths for the two image types.
+Two things made it hard. First, there were only 538 example images to learn from. Second, the images came in two very different sizes. Some were scans of whole tissue slides, so huge that a computer can't process them at full detail in one go, and shrinking them would blur away the cell details that matter. Others were small images of tiny tissue samples.
 
-## Pipeline
+## What I built
 
-1. **Screening whole slides.** I used OpenCV to convert thumbnails to grayscale and apply Otsu thresholding. I screened regions on a grid and mapped their coordinates back to the full-resolution image. This reduced background interference and limited the number of high-resolution tiles to process.
-2. **Extracting features at multiple scales.** I sampled up to 30 tiles of 4,096 × 4,096 pixels at regular intervals from the candidate regions. HIPT's two vision transformers (ViT-256 and ViT-4K), initialized with pretrained DINO weights, produced a 192-dimensional representation of each region.
-3. **Classifying the slide.** I passed the regional features and a learnable classification token through a two-layer transformer encoder to aggregate evidence across the slide and predict one of five classes.
-4. **Classifying whole images and handling fallback cases.** I resized TMA images to 518 × 518 pixels and used a separate DINOv2 ViT-S/14 classifier with six classes, including Other. The same path handled whole slides when no usable regional features were available.
+I teamed up with one other person and led the technical work, from preparing the images to submitting the final answers. Our team won a silver medal, placing in the top 5% of 1,361 teams.
 
-I used `Dataset.map()` from Hugging Face Datasets to connect tiling, feature extraction, and prediction, then exported the competition submission file. This design preserved local detail at the original resolution and handled both image types within one inference pipeline.
+The key idea was to treat the two image sizes differently:
 
-## Stack
+1. **Find the tissue that matters.** For the huge slide scans, I first looked at a small preview to separate tissue from empty background. That told the system where to zoom in, so it only had to examine the useful parts at full detail.
+2. **Study those areas up close.** The system cut up to 30 large patches from those areas and used pretrained vision AI models to describe what each patch shows.
+3. **Combine the evidence.** Another small model weighed all the patch descriptions together, much like a doctor looking at several spots on a slide, and gave one answer for the whole slide.
+4. **Look at small images whole.** The small images were simple enough to analyze in one piece with a separate vision model. That model could also answer "none of the five types", and it acted as a backup for any large slide where the first approach found nothing usable.
 
-Python, NumPy, pandas, Pillow, OpenCV, PyTorch, torchvision, PyTorch Lightning, Hugging Face Datasets, HIPT, DINOv2.
+Everything ran as one pipeline, from raw images to the final answers, so detail was preserved where it mattered and both image types were handled in one go.
+
+## Tools
+
+Python, PyTorch, OpenCV, Hugging Face Datasets, and the HIPT and DINOv2 vision models.

@@ -1,10 +1,20 @@
 ---
 title: Lab infrastructure
 order: 6
-meta: UBC · systems administration and research engineering
-summary: Linux servers and Docker environments for data processing, training and web services.
-decision: Support data processing, model training and web deployment in one shared computing environment.
+meta: "UBC · systems administration and research engineering"
+summary: "The shared servers and software setup that let our lab process data, train AI models and run websites."
+decision: "Let data processing, AI training and websites share the same machines without getting in each other's way."
 tags: [linux, docker, hpc]
 ---
 
-I deployed and maintained on-premises Linux servers and used Docker to manage software environments for web services, large-scale data processing, and deep learning training. My research work gave me experience with both model development and the infrastructure supporting these workloads.
+## The problem
+
+A research lab runs very different kinds of computer work: crunching large datasets, training AI models, and hosting websites for the tools it publishes. They all need to share the same machines without breaking each other.
+
+## What I did
+
+I set up and looked after our lab's own Linux servers. I used Docker to give each kind of work its own self-contained environment, so a change for one project wouldn't break another. Doing this alongside my research meant I understood both sides: building models, and running the machines they depend on.
+
+## Tools
+
+Linux, Docker, high-performance computing.

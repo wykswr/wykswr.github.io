@@ -1,9 +1,9 @@
 ---
 title: BreathXplorer
 order: 4
-meta: UBC · 经典无监督学习与信号处理
-summary: 开源 Python 包，把实时呼气质谱数据转换成可比较的特征表。
-decision: 根据实验是否规定呼气次数来选择分段方法。
+meta: "UBC · 经典无监督学习与信号处理"
+summary: "开源软件：把原始的呼气分析记录整理成清晰的表格，方便研究人员比较不同人呼气中的成分。"
+decision: "根据实验是否规定了呼气次数，提供两种把记录切分成单次呼气的方法。"
 tags: [unsupervised, signals]
 links:
   - label: github
@@ -14,16 +14,23 @@ links:
     href: https://pubmed.ncbi.nlm.nih.gov/39052287/
 ---
 
-我开发了一个开源 Python 包，把连续、实时、高分辨率的呼气质谱数据转换成用于样本比较的定量表格。一次记录包含多次呼气，信号形状不规则。研究人员需要先确定每次呼气的起止点，才能在样本之间比较代谢信号。
+## 要解决的问题
 
-为适应不同的实验方案，我提供了两种方法。当方案规定了呼气次数时，用这个次数设定高斯混合模型（GMM）的成分数，帮助它更准确地分段；当次数未知时，用一种拓扑算法直接从信号形状中识别呼气区间。
+呼出的气体中带有身体内部状况的线索。如今的仪器可以实时测量呼气中的化学物质，将来或许能用于无需扎针的健康检查。但原始数据很杂乱：一次记录会把连续的几次呼气记成一条起伏不均的连续信号。研究人员要比较不同的人，必须先知道每次呼气从哪里开始、到哪里结束，还要把不同记录中的同一种化学物质对应起来。
 
-这个包用 DBSCAN 把属于同一代谢特征的质荷比测量值聚到一起，并根据各次呼气之间强度的相对标准偏差（RSD）过滤噪声。自动特征对齐让研究人员可以直接导出 CSV 表格比较信号强度，而无需逐个样本手动匹配特征。
+## 我做了什么
 
-BreathXplorer 读取 mzML 和 mzXML 文件，把串联质谱关联到对应特征，并导出 MGF 文件用于下游化合物注释。我们团队在一项运动呼气组学研究中用它找出了随运动变化的代谢物。
+BreathXplorer 是一款免费的开源软件，能自动完成这些整理工作，输出一张研究人员可以直接比较的简单表格。
 
-该方法以第一作者身份发表于 *Journal of the American Society for Mass Spectrometry*（2024）：[BreathXplorer: Processing Online Breathomics Data Generated from Direct Analysis Using High-Resolution Mass Spectrometry](https://pubmed.ncbi.nlm.nih.gov/39052287/)。
+- **把记录切分成单次呼气。** 有些实验会规定受试者呼气几次，有些则不会。次数已知时，软件会利用这个信息更准确地切分信号；次数未知时，它会直接根据信号的形状找出每一次呼气。
+- **归类并清理信号。** 它把属于同一种化学物质的读数归在一起，并丢弃在不同呼气之间波动过大、不可信的信号。
+- **对齐不同样本。** 它会自动把不同记录中的同一种化学物质对应起来，研究人员拿到的是一张表格，而不用手动逐一匹配。
+- **衔接下一步分析。** 它支持实验室常用的文件格式，并能导出数据，供其他工具识别每种化学物质。
 
-## 技术栈
+我们团队在一项关于运动如何改变呼气成分的研究中用它找出了运动后发生变化的化学物质。
 
-Python、NumPy、scikit-learn、SciPy、pandas、Numba、Pyteomics、lxml、Python 打包。
+该方法已发表，我为第一作者，刊于 *Journal of the American Society for Mass Spectrometry*（2024）：[BreathXplorer: Processing Online Breathomics Data Generated from Direct Analysis Using High-Resolution Mass Spectrometry](https://pubmed.ncbi.nlm.nih.gov/39052287/)。
+
+## 工具
+
+Python、NumPy、scikit-learn、SciPy、pandas。

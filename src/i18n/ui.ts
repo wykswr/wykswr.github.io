@@ -60,7 +60,7 @@ export const ui: Record<Lang, Strings> = {
         head: true,
         role: 'AI Software Engineer · Next World Ventures',
         detail:
-          'Architecture and development of Snappio: agent harness, automatic tracking, production on AWS with IaC. Part-time contract May – Oct 2024 building the LLM prototype.',
+          'Design and development of Snappio, from the AI that follows stories to running it on AWS. Before joining full-time, built the first AI prototype on a part-time contract (May – Oct 2024).',
       },
       {
         date: '2022-09',
@@ -70,7 +70,7 @@ export const ui: Record<Lang, Strings> = {
       {
         date: '2021-02',
         role: 'Research Assistant · Sun Yat-sen Memorial Hospital',
-        detail: 'ETL pipeline over 500+ GB of genomic data on HPC; GBDT model for variant pathogenicity. Until Dec 2021.',
+        detail: 'Built a pipeline that processed 500+ GB of genetic data, and a machine learning model that predicts which genetic changes are likely to cause disease. Until Dec 2021.',
       },
       {
         date: '2018-08',
@@ -97,7 +97,7 @@ export const ui: Record<Lang, Strings> = {
         head: true,
         role: 'AI 软件工程师 · Next World Ventures',
         detail:
-          '负责 Snappio 的架构与开发：智能体框架（agent harness）、自动追踪、基于 AWS 与 IaC 的生产部署。2024 年 5 月至 10 月以兼职合同开发了基于大语言模型的原型。',
+          '负责 Snappio 的设计与开发，从追踪故事的 AI 到在 AWS 上的运行。转为全职前，以兼职合同开发了第一个 AI 原型（2024 年 5 月至 10 月）。',
       },
       {
         date: '2022-09',
@@ -107,7 +107,7 @@ export const ui: Record<Lang, Strings> = {
       {
         date: '2021-02',
         role: '研究助理 · 中山大学孙逸仙纪念医院',
-        detail: '在 HPC 环境中搭建处理 500 GB 以上基因组数据的 ETL 流水线；用 GBDT 模型预测基因变异的致病性。至 2021 年 12 月。',
+        detail: '搭建了处理 500 GB 以上基因数据的流水线，并开发了预测哪些基因变化可能致病的机器学习模型。至 2021 年 12 月。',
       },
       {
         date: '2018-08',
@@ -133,7 +133,7 @@ export const ui: Record<Lang, Strings> = {
         head: true,
         role: 'AI ソフトウェアエンジニア · Next World Ventures',
         detail:
-          'Snappio のアーキテクチャと開発：エージェントハーネス、自動トラッキング、AWS と IaC による本番運用。2024 年 5 月〜10 月はパートタイム契約で LLM プロトタイプを開発。',
+          'Snappio の設計と開発を担当。ストーリーを追う AI から AWS での運用まで。正社員になる前は、パートタイム契約で最初の AI プロトタイプを開発（2024 年 5 月〜10 月）。',
       },
       {
         date: '2022-09',
@@ -143,7 +143,7 @@ export const ui: Record<Lang, Strings> = {
       {
         date: '2021-02',
         role: '研究助手 · 中山大学孫逸仙記念病院',
-        detail: 'HPC 上で 500 GB 超のゲノムデータを処理する ETL パイプラインを構築。GBDT モデルで遺伝子変異の病原性を予測。2021 年 12 月まで。',
+        detail: '500 GB を超える遺伝子データを処理するパイプラインと、どの遺伝子の変化が病気の原因になりそうかを予測する機械学習モデルを開発。2021 年 12 月まで。',
       },
       {
         date: '2018-08',
