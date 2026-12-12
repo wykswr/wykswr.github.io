@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import Project from '../../../views/Project.astro';
+import { defaultLang, langs, type Lang } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return langs
+    .filter((lang) => lang !== defaultLang)
+    .flatMap((lang) =>
+      projects
+        .filter((p) => p.id.startsWith(`${lang}/`))
+        .map((project) => ({ params: { lang, slug: project.id.slice(lang.length + 1) }, props: { project } })),
+    );
+}
+
+const { project } = Astro.props;
+const lang = Astro.params.lang as Lang;
+---
+
+<Project lang={lang} project={project} />

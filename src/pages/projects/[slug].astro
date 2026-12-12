@@ -1,100 +1,13 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import Panel from '../../components/Panel.astro';
-import Prompt from '../../components/Prompt.astro';
+import { getCollection } from 'astro:content';
+import Project from '../../views/Project.astro';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+  const projects = await getCollection('projects', (p) => p.id.startsWith('en/'));
+  return projects.map((project) => ({ params: { slug: project.id.slice(3) }, props: { project } }));
 }
 
 const { project } = Astro.props;
-const { Content } = await render(project);
-const { title, meta, summary, decision, tags, links, badge } = project.data;
 ---
 
-<Base title={`${title} · Yukai Wang`} description={summary}>
-  <nav class="crumbs">
-    <a href="/">~/yukai.wang</a><span class="faint">/projects/</span><span class="bright">{project.id}</span>
-  </nav>
-
-  <section class="stack">
-    <Prompt cmd={`cat projects/${project.id}.md`} />
-    <Panel label={`${project.id}.md`} accent>
-      <header class="head">
-        <div class="title-row">
-          <h1><span class="green">●</span> {title}</h1>
-          {badge && <span class="amber small">[{badge}]</span>}
-        </div>
-        <div class="faint small">{meta}</div>
-        {decision && <div class="result small"><span><span class="text">design decision:</span> {decision}</span></div>}
-        <div class="tags">{tags.map((t) => <span class="tag">{t}</span>)}</div>
-        {
-          links.length > 0 && (
-            <div class="links small">
-              {links.map((l) => (
-                <a href={l.href}>↗ {l.label}</a>
-              ))}
-            </div>
-          )
-        }
-      </header>
-      <article class="prose">
-        <Content />
-      </article>
-    </Panel>
-  </section>
-
-  <a class="back" href="/#projects">← cd ..</a>
-</Base>
-
-<style>
-  .crumbs { font-size: 13px; }
-  .stack { display: flex; flex-direction: column; gap: 14px; }
-  .head { display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
-  .title-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline; }
-  h1 { margin: 0; font-size: 24px; font-weight: 700; color: var(--bright); }
-  .small { font-size: 13px; }
-  .text { color: var(--text); }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .links { display: flex; flex-wrap: wrap; gap: 16px; }
-  .back { font-size: 13px; }
-
-  .prose { max-width: 760px; padding-top: 8px; }
-  .prose :global(h2) {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--amber);
-    margin: 32px 0 8px;
-  }
-  .prose :global(h2)::before { content: '## '; color: var(--faint); }
-  .prose :global(h4) { font-size: 14px; color: var(--bright); margin: 24px 0 8px; }
-  .prose :global(p) { margin: 12px 0; }
-  .prose :global(strong) { color: var(--bright); font-weight: 600; }
-  .prose :global(ul), .prose :global(ol) { padding-left: 22px; margin: 12px 0; }
-  .prose :global(li) { margin: 8px 0; }
-  .prose :global(ul li::marker) { content: '› '; color: var(--green); }
-  .prose :global(ol li::marker) { color: var(--green); }
-  .prose :global(code) {
-    background: var(--bg-hover);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    padding: 0 4px;
-    font-size: 13px;
-  }
-  .prose :global(table) {
-    display: block;
-    overflow-x: auto;
-    border-collapse: collapse;
-    font-size: 13px;
-    margin: 16px 0;
-  }
-  .prose :global(th), .prose :global(td) {
-    border: 1px solid var(--border);
-    padding: 8px 12px;
-    text-align: left;
-    vertical-align: top;
-  }
-  .prose :global(th) { color: var(--amber); font-weight: 500; }
-</style>
+<Project lang="en" project={project} />

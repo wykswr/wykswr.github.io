@@ -66,3 +66,11 @@ a:focus-visible { outline: 1px solid var(--amber); outline-offset: 2px; border-r
   html { scroll-behavior: auto; }
   .cursor { animation: none; }
 }
+
+/* JetBrains Mono has no CJK glyphs: fall back to good system CJK fonts. */
+:lang(zh) body, body:lang(zh) {
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+}
+:lang(ja) body, body:lang(ja) {
+  font-family: 'JetBrains Mono', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', sans-serif;
+}

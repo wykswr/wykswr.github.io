@@ -1,20 +1,21 @@
 ---
 import '../styles/global.css';
+import { languages, langs, path, stripLang, ui, type Lang } from '../i18n/ui';
 
 interface Props {
+  lang: Lang;
   title?: string;
   description?: string;
 }
 
-const {
-  title = 'Yukai Wang',
-  description = 'Yukai Wang is an AI software engineer in Vancouver who builds machine learning into products.',
-} = Astro.props;
+const { lang, title = ui[lang].title, description = ui[lang].description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const basePath = stripLang(Astro.url.pathname);
+const alternates = langs.map((l) => ({ lang: l, href: path(l, basePath) }));
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={languages[lang].htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,6 +27,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={languages[a.lang].htmlLang} href={new URL(a.href, Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(basePath, Astro.site)} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -35,6 +38,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <main class="wrap">
+      <nav class="langbar" aria-label="Language">
+        <span class="faint">--lang</span>
+        {
+          alternates.map((a) =>
+            a.lang === lang ? (
+              <span class="current" aria-current="true">[{languages[a.lang].label}]</span>
+            ) : (
+              <a href={a.href} hreflang={languages[a.lang].htmlLang} lang={languages[a.lang].htmlLang}>
+                {languages[a.lang].label}
+              </a>
+            ),
+          )
+        }
+      </nav>
       <slot />
       <footer class="footer">
         <nav class="linkbar" aria-label="Elsewhere">
@@ -55,6 +72,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style>
+  .langbar {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+    margin-bottom: -16px;
+  }
+  .langbar .current { color: var(--amber); }
   .footer { display: flex; flex-direction: column; gap: 8px; }
   .linkbar {
     border: 1px solid var(--border);
