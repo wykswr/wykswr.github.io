@@ -7,9 +7,10 @@ interface Props {
 const { cmd, as: Tag = 'h2' } = Astro.props;
 ---
 
-<Tag class="prompt"><span class="amber" aria-hidden="true">&gt;</span> <span class="bright">{cmd}</span></Tag>
+<Tag class="prompt"><span class="amber" aria-hidden="true">&gt;</span> <span class="bright" data-type>{cmd}</span></Tag>
 
 <style>
+  [data-type]:global(.typing)::after { content: '▌'; color: var(--green); }
   .prompt {
     margin: 0;
     padding: 2px 0;

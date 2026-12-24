@@ -4,11 +4,12 @@ interface Props {
   accent?: boolean;
   as?: 'section' | 'article' | 'div';
   id?: string;
+  [data: `data-${string}`]: string | boolean | undefined;
 }
-const { label, accent = false, as: Tag = 'section', id } = Astro.props;
+const { label, accent = false, as: Tag = 'section', id, ...rest } = Astro.props;
 ---
 
-<Tag class:list={['panel', { accent }]} id={id}>
+<Tag class:list={['panel', { accent }]} id={id} {...rest}>
   <span class="label"><slot name="label">{label}</slot></span>
   <slot />
 </Tag>
@@ -19,6 +20,7 @@ const { label, accent = false, as: Tag = 'section', id } = Astro.props;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 28px 24px 22px;
+    transition: border-color 0.15s;
   }
   .panel.accent { border-color: var(--green); }
   .label {

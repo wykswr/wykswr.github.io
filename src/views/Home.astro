@@ -3,8 +3,10 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Panel from '../components/Panel.astro';
 import Prompt from '../components/Prompt.astro';
+import Scene from '../components/Scene.astro';
 import Sprite from '../components/Sprite.astro';
 import { path, ui, type Lang } from '../i18n/ui';
+import { stack } from '../lib/stack';
 import { personSchema, websiteSchema } from '../lib/seo';
 
 interface Props {
@@ -18,22 +20,16 @@ const projects = (await getCollection('projects', (p) => p.id.startsWith(`${lang
   .sort((a, b) => a.data.order - b.data.order);
 const featured = projects.filter((p) => p.data.featured);
 const more = projects.filter((p) => !p.data.featured);
-
-const stack: [string, string, string?][] = [
-  ['generative_ai', 'LLM apps, agent harnesses, MCP, skills, Codex / Claude Code, LangChain'],
-  ['deep_learning', 'PyTorch, Lightning, Transformers, timm, Datasets, OpenCV'],
-  ['training_ops', 'AWS, IaC, SageMaker, Airflow, W&B, Docker, Linux, HPC'],
-  ['web_tooling', 'FastAPI, React, Redux, TailwindCSS, GitHub Actions'],
-  ['classical_ml', 'scikit-learn, GBDT, GMM, DBSCAN, signal analysis'],
-  ['certified', t.certified, 'https://www.credly.com/badges/48f0ce27-3d5f-4446-bea3-4892b92f5b9e'],
-];
 ---
 
 <Base lang={lang} jsonLd={[personSchema(), websiteSchema(lang, t.description)]}>
   <Panel label="" accent id="top">
     <Fragment slot="label">◆ yukai.wang <span class="faint">v{new Date().getFullYear()}</span></Fragment>
     <div class="hero">
-      <Sprite />
+      <div class="mascot">
+        <Sprite />
+        <div class="says amber" data-neko-says aria-live="polite"></div>
+      </div>
       <div class="intro">
         <h1>Yukai Wang</h1>
         <div class="green">
@@ -55,12 +51,14 @@ const stack: [string, string, string?][] = [
   </Panel>
 
   <section id="projects" class="stack">
+    <div data-reveal class="stack">
     <Prompt cmd="ls projects/ --featured" />
-    <div class="featured">
+    <div class="featured" data-out>
       {
         featured.map((p) => (
-          <Panel as="article" label={`${p.slug}.md`}>
+          <Panel as="article" label={`${p.slug}.md`} data-scene-area data-card>
             <div class="card">
+              <Scene slug={p.slug} height={120} />
               <div class="card-head">
                 <h3>
                   <span class="green">●</span> {p.data.title}
@@ -88,25 +86,31 @@ const stack: [string, string, string?][] = [
       }
     </div>
 
-    <div class="more">
+    </div>
+    <div class="more" data-reveal>
       <Prompt cmd="ls projects/ --more" />
+      <div class="rows" data-out>
       {
         more.map((p) => (
-          <a class="row" href={path(lang, `/projects/${p.slug}/`)}>
+          <a class="row" href={path(lang, `/projects/${p.slug}/`)} data-scene-area>
+            <span class="row-scene"><Scene slug={p.slug} height={60} scale={2} /></span>
+            <span class="row-body">
             <span class="row-name">
               <span class="green">●</span> {p.data.title}
             </span>
             <span class="row-desc">{p.data.summary}</span>
             <span class="faint xsmall">{p.data.tags.join(' · ')}</span>
+            </span>
           </a>
         ))
       }
+      </div>
     </div>
   </section>
 
-  <section id="experience" class="stack">
+  <section id="experience" class="stack" data-reveal>
     <Prompt cmd="git log --career" />
-    <ol class="log">
+    <ol class="log" data-out>
       {
         t.career.map((c) => (
           <li>
@@ -124,11 +128,11 @@ const stack: [string, string, string?][] = [
     </ol>
   </section>
 
-  <Panel label="stack.toml" id="skills">
+  <Panel label="stack.toml" id="skills" data-reveal data-out>
     <h2 class="sr-only">Skills</h2>
     <dl class="toml">
       {
-        stack.map(([k, v, href]) => (
+        stack(lang).map(([k, v, href]) => (
           <div>
             <dt class="amber">{k}</dt>
             <dd>
@@ -143,6 +147,8 @@ const stack: [string, string, string?][] = [
 
 <style>
   .hero { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+  .mascot { position: relative; }
+  .says { position: absolute; top: 100%; left: 50%; translate: -50% 0; font-size: 13px; line-height: 20px; white-space: nowrap; }
   .intro { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   h1 {
     margin: 0;
@@ -178,18 +184,37 @@ const stack: [string, string, string?][] = [
   .card > a:last-child { margin-top: auto; }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; }
 
-  .more { display: flex; flex-direction: column; padding-top: 6px; }
+  .featured > :global([data-card]:hover) { border-color: var(--green); }
+  /* The whole card opens the case study. */
+  .card > a:last-child::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+
+  .more { padding-top: 6px; }
+  .rows { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; }
   .row {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 20px;
+    gap: 20px;
+    align-items: center;
     padding: 10px 12px;
     border-radius: 8px;
     color: var(--text);
   }
   .row:hover { background: var(--bg-hover); color: var(--text); text-decoration: none; }
-  .row-name { flex: 0 0 200px; color: var(--bright); font-weight: 500; }
-  .row-desc { flex: 1 1 360px; min-width: 0; }
+  .row:hover .row-name { color: var(--green); }
+  .row-scene { flex: 0 0 180px; }
+  .row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .row-name { color: var(--bright); font-weight: 500; }
+  @media (max-width: 600px) {
+    .row { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 0; }
+    .row-scene { flex: none; }
+  }
+
+  /* First visit: the name is typed, then the rest of the welcome panel prints. */
+  :global(html.intro) h1 { width: max-content; max-width: 100%; animation: type 0.6s steps(10) 0.15s backwards; }
+  :global(html.intro) :is(.intro > :not(h1), .hero-meta) { animation: appear 0.01s steps(1) 0.85s backwards; }
+  :global(html.intro) .intro > p { animation-delay: 1s; }
+  :global(html.intro) .hero-meta { animation-delay: 1.15s; }
+  @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes appear { from { opacity: 0; } }
 
   .log { list-style: none; margin: 0; padding: 0 0 0 4px; display: flex; flex-direction: column; gap: 18px; }
   .indent { padding-left: 16px; }

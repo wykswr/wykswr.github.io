@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Dock from '../components/Dock.astro';
+import { live } from '../i18n/live';
 import { languages, langs, path, stripLang, ui, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -12,6 +14,8 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   /** Pages like 404 that should not be indexed or get language alternates. */
   noindex?: boolean;
+  /** Slug of the project shown on this page. */
+  here?: string;
 }
 
 const {
@@ -21,6 +25,7 @@ const {
   type = 'website',
   jsonLd = [],
   noindex = false,
+  here,
 } = Astro.props;
 
 const site = Astro.site!;
@@ -28,6 +33,13 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const basePath = stripLang(Astro.url.pathname);
 const alternates = langs.map((l) => ({ lang: l, href: path(l, basePath) }));
 const ogImage = new URL('/og.png', site).href;
+const links = {
+  linkedin: 'https://www.linkedin.com/in/yukai22/',
+  github: 'https://github.com/wykswr',
+  kaggle: 'https://www.kaggle.com/wangyk159',
+};
+const langUrls = Object.fromEntries(alternates.map((a) => [a.lang, noindex ? path(a.lang, '/') : a.href]));
+const isHome = basePath === '/';
 const ogImageAlt = 'Yukai Wang · AI software engineer';
 ---
 
@@ -74,6 +86,23 @@ const ogImageAlt = 'Yukai Wang · AI software engineer';
 
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
 
+    {/* Runs before first paint. The intro plays once per visit, on the home page, unless motion is reduced. */}
+    <script is:inline id="boot" data-home={isHome ? '' : undefined}>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        if (!document.getElementById('boot').hasAttribute('data-home')) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        try {
+          if (sessionStorage.getItem('seen')) return;
+          sessionStorage.setItem('seen', '1');
+        } catch {}
+        root.classList.add('intro');
+        // If the page script never arrives, show everything anyway.
+        setTimeout(() => 'live' in root.dataset || root.classList.remove('intro'), 3000);
+      })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -104,21 +133,25 @@ const ogImageAlt = 'Yukai Wang · AI software engineer';
       <main class="content">
         <slot />
       </main>
+      <Dock lang={lang} langs={langUrls} links={links} here={here} />
       <footer class="footer">
         <nav class="linkbar" aria-label="Elsewhere">
           <span class="green">&gt;</span>
           <span class="faint">open</span>
-          <a href="https://www.linkedin.com/in/yukai22/" rel="me">linkedin</a><span class="faint">|</span>
-          <a href="https://github.com/wykswr" rel="me">github</a><span class="faint">|</span>
-          <a href="https://www.kaggle.com/wangyk159" rel="me">kaggle</a>
-          <span class="cursor" aria-hidden="true">▌</span>
+          <a href={links.linkedin} rel="me">linkedin</a><span class="faint">|</span>
+          <a href={links.github} rel="me">github</a><span class="faint">|</span>
+          <a href={links.kaggle} rel="me">kaggle</a>
         </nav>
         <div class="status">
           <span>~/yukai.wang <span class="green">main ✓</span></span>
+          <span class="local">{live[lang].city} <span data-clock></span></span>
           <span>© {new Date().getFullYear()} Yukai Wang · built with Astro</span>
         </div>
       </footer>
     </div>
+    <script>
+      import '../scripts/live';
+    </script>
   </body>
 </html>
 
@@ -143,6 +176,8 @@ const ogImageAlt = 'Yukai Wang · AI software engineer';
     align-items: center;
     gap: 10px;
   }
+  .local { display: none; font-variant-numeric: tabular-nums; }
+  :global(html.js) .local { display: inline; }
   .status {
     display: flex;
     flex-wrap: wrap;

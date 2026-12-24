@@ -1,8 +1,10 @@
 ---
-import { render, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Panel from '../components/Panel.astro';
 import Prompt from '../components/Prompt.astro';
+import Scene from '../components/Scene.astro';
+import { live } from '../i18n/live';
 import { path, ui, type Lang } from '../i18n/ui';
 import { breadcrumbSchema } from '../lib/seo';
 
@@ -16,10 +18,15 @@ const t = ui[lang];
 const slug = project.id.slice(lang.length + 1);
 const { Content } = await render(project);
 const { title, meta, summary, decision, tags, links, badge } = project.data;
+
+const all = (await getCollection('projects', (p) => p.id.startsWith(`${lang}/`))).sort((a, b) => a.data.order - b.data.order);
+const next = all[(all.findIndex((p) => p.id === project.id) + 1) % all.length];
+const nextSlug = next.id.slice(lang.length + 1);
 ---
 
 <Base
   lang={lang}
+  here={slug}
   title={`${title} · Yukai Wang`}
   description={summary}
   type="article"
@@ -31,7 +38,8 @@ const { title, meta, summary, decision, tags, links, badge } = project.data;
 
   <section class="stack">
     <Prompt as="div" cmd={`cat projects/${slug}.md`} />
-    <Panel label={`${slug}.md`} accent>
+    <Panel label={`${slug}.md`} accent data-scene-area>
+      <Scene slug={slug} height={156} />
       <header class="head">
         <div class="title-row">
           <h1><span class="green">●</span> {title}</h1>
@@ -56,20 +64,23 @@ const { title, meta, summary, decision, tags, links, badge } = project.data;
     </Panel>
   </section>
 
-  <a class="back" href={path(lang, '/#projects')}>← cd ..</a>
+  <nav class="pager">
+    <a href={path(lang, '/#projects')}>← cd ..</a>
+    <a href={path(lang, `/projects/${nextSlug}/`)}>{live[lang].next} {next.data.title} →</a>
+  </nav>
 </Base>
 
 <style>
   .crumbs { font-size: 13px; }
   .stack { display: flex; flex-direction: column; gap: 14px; }
-  .head { display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+  .head { display: flex; flex-direction: column; gap: 10px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
   .title-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline; }
   h1 { margin: 0; font-size: 24px; font-weight: 700; color: var(--bright); }
   .small { font-size: 13px; }
   .text { color: var(--text); }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; }
   .links { display: flex; flex-wrap: wrap; gap: 16px; }
-  .back { font-size: 13px; }
+  .pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; }
 
   .prose { max-width: 760px; padding-top: 8px; }
   .prose :global(h2) {

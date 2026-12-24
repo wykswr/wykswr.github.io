@@ -1,0 +1,28 @@
+---
+/** Animated pixel illustration for a project (drawn by src/scripts/scenes.ts). Decorative. */
+interface Props {
+  slug: string;
+  height: number;
+  /** Screen pixels per art pixel. */
+  scale?: number;
+}
+const { slug, height, scale = 3 } = Astro.props;
+---
+
+<canvas
+  class="scene"
+  data-scene={slug}
+  data-scale={scale}
+  aria-hidden="true"
+  style={`height:${height}px;view-transition-name:scene-${slug}`}></canvas>
+
+<style>
+  .scene {
+    display: none;
+    width: 100%;
+    border-radius: 6px;
+    background: #0d1219;
+    image-rendering: pixelated;
+  }
+  :global(html.js) .scene { display: block; }
+</style>

@@ -1,0 +1,170 @@
+---
+import { getCollection } from 'astro:content';
+import Sprite from './Sprite.astro';
+import { live } from '../i18n/live';
+import { path, ui, type Lang } from '../i18n/ui';
+import { stack } from '../lib/stack';
+import type { SiteData } from '../scripts/terminal';
+
+interface Props {
+  lang: Lang;
+  /** Where `lang <code>` goes from this page. */
+  langs: Record<string, string>;
+  links: Record<string, string>;
+  /** Slug of the current project page. */
+  here?: string;
+}
+const { lang, langs, links, here } = Astro.props;
+const t = live[lang];
+
+const projects = (await getCollection('projects', (p) => p.id.startsWith(`${lang}/`)))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => {
+    const slug = p.id.slice(lang.length + 1);
+    const { title, meta, summary } = p.data;
+    return { slug, title, meta, summary, url: path(lang, `/projects/${slug}/`) };
+  });
+
+const data: SiteData = {
+  t,
+  home: path(lang, '/'),
+  here: here ?? null,
+  langs,
+  links,
+  about: [ui[lang].role.join(' · '), ui[lang].intro, ui[lang].now],
+  projects,
+  career: ui[lang].career.map(({ date, role, detail }) => ({ date, role, detail })),
+  stack: stack(lang),
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+const chips = here ? ['next', 'cd ..', 'ls', 'help', 'neko'] : ['help', 'ls', 'whoami', 'cat ubc-ocean', 'neko'];
+---
+
+<div class="dock" data-dock>
+  <div class="mini"><Sprite size={44} kind="mini" /></div>
+  <div class="box">
+    <div class="out" data-out-log hidden>
+      <button type="button" class="close" data-close aria-label={t.close}>×</button>
+      <div class="lines" data-lines role="log"></div>
+    </div>
+    <form>
+      <span class="amber" aria-hidden="true">&gt;</span>
+      <span class="field">
+        <span class="ghost" data-ghost aria-hidden="true"></span>
+        <input
+          type="text"
+          aria-label={t.inputLabel}
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="go"
+        />
+      </span>
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <div class="chips">
+      <span class="faint">{t.hint}</span>
+      {chips.map((c) => <button type="button" class="chip" data-cmd={c}>{c}</button>)}
+    </div>
+  </div>
+</div>
+<script is:inline type="application/json" id="site-data" set:html={json} />
+
+<style>
+  .dock { display: none; position: sticky; bottom: 0; z-index: 5; padding-bottom: 12px; view-transition-name: dock; }
+  :global(html.js) .dock { display: block; }
+  /* Fade page text out behind the dock. */
+  .dock::before {
+    content: '';
+    position: absolute;
+    inset: -28px -8px 0;
+    background: linear-gradient(transparent, var(--bg) 28px);
+    pointer-events: none;
+  }
+  .box { position: relative; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+  .box:focus-within { border-color: var(--green); }
+
+  .mini {
+    position: absolute;
+    right: 18px;
+    top: -42px;
+    transform: translateY(44px);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.3s steps(6), opacity 0.1s 0.2s, visibility 0s 0.3s;
+  }
+  .with-neko .mini { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; }
+
+  form { display: flex; align-items: center; gap: 10px; padding: 10px 16px 6px; }
+  .field { position: relative; flex: 1; min-width: 0; }
+  input, .ghost { font: inherit; font-size: 16px; line-height: 26px; padding: 0; letter-spacing: 0; }
+  input {
+    position: relative;
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--bright);
+    caret-color: var(--green);
+    caret-shape: block;
+  }
+  input::placeholder { color: var(--faint); opacity: 1; }
+  .ghost { position: absolute; inset: 0; color: var(--faint); white-space: pre; overflow: hidden; }
+  kbd { font: inherit; font-size: 12px; color: var(--faint); border: 1px solid var(--border); border-radius: 4px; padding: 0 7px; }
+  .box:focus-within kbd { visibility: hidden; }
+
+  .chips { display: flex; align-items: center; gap: 8px; padding: 0 16px 10px; overflow-x: auto; scrollbar-width: none; font-size: 12px; white-space: nowrap; }
+  .chip {
+    font: inherit;
+    color: var(--green);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--green); background: var(--bg-hover); }
+  .chip:active { translate: 0 1px; }
+
+  .out { position: relative; max-height: min(44vh, 420px); overflow-y: auto; overscroll-behavior: contain; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  .lines { padding: 14px 44px 14px 16px; }
+  .close {
+    position: sticky;
+    top: 6px;
+    float: right;
+    margin-right: 8px;
+    width: 32px;
+    height: 32px;
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--faint);
+    background: var(--bg);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .close:hover { color: var(--amber); }
+  .lines :global(> *) { animation: print 0.01s steps(1) calc(var(--i, 0) * 32ms) backwards; }
+  .lines :global(.echo) { color: var(--bright); }
+  .lines :global(.echo:not(:first-child)) { margin-top: 10px; }
+  .lines :global(.pair) { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0 16px; }
+  .lines :global(.cmd) { color: var(--bright); }
+  .lines :global(.run) { font: inherit; text-align: left; justify-self: start; color: var(--green); background: none; border: 0; padding: 0; cursor: pointer; }
+  .lines :global(.run:hover) { color: var(--amber); text-decoration: underline; }
+  .lines :global(.langs) { display: flex; gap: 16px; }
+  .lines :global(.result) { max-width: 760px; }
+  @keyframes print { from { opacity: 0; } }
+
+  :is(.chip, .close):focus-visible, .lines :global(.run:focus-visible) { outline: 1px solid var(--amber); outline-offset: 1px; }
+  @media (max-width: 600px) {
+    kbd, .chips > .faint { display: none; }
+    .lines :global(.pair) { grid-template-columns: 1fr; margin-bottom: 6px; }
+    .chip { padding: 6px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mini { transition: none; }
+    .lines :global(> *) { animation: none; }
+  }
+</style>
